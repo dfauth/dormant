@@ -17,7 +17,7 @@ import static java.time.LocalDate.now;
 public record Tenor(int n, TenorUnit u) implements TemporalAmount {
 
     public static Tenor _1Y = new Tenor(1, TenorUnit.Y);
-    public static Tenor _2Y = new Tenor(1, TenorUnit.Y);
+    public static Tenor _2Y = new Tenor(2, TenorUnit.Y);
 
     public static Tenor parse(String tenor) {
         if(tenor.matches("^\\d+[YMD]$")) {
