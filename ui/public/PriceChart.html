@@ -1,0 +1,398 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Price Chart</title>
+    <link rel="stylesheet" href="/TreeWidget.css">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            margin: 0;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+
+        .price-chart-page {
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .price-chart-page h1 {
+            font-size: 20px;
+            margin: 0 0 16px 0;
+            color: #334155;
+        }
+
+        .price-chart-container {
+            background-color: #ffffff;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            padding: 16px;
+        }
+
+        .price-chart-header {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            padding: 0 8px;
+        }
+
+        .price-chart-header h3 {
+            margin: 0;
+            font-size: 16px;
+            color: #1e293b;
+        }
+
+        .price-chart-tenor {
+            font-size: 13px;
+            font-weight: normal;
+            color: #64748b;
+        }
+
+        .price-chart-summary {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .price-chart-status {
+            padding: 24px;
+            text-align: center;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .price-chart-error {
+            color: #721c24;
+            background-color: #f8d7da;
+            border-radius: 6px;
+        }
+
+        .price-chart-config {
+            margin-top: 16px;
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .price-chart-config label {
+            display: flex;
+            flex-direction: column;
+            font-size: 12px;
+            color: #64748b;
+            gap: 4px;
+        }
+
+        .price-chart-config input,
+        .price-chart-config select {
+            padding: 6px 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+
+        .price-chart-config button {
+            padding: 7px 16px;
+            background-color: #4a6fa5;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .price-chart-config button:hover {
+            background-color: #3a5a8f;
+        }
+
+        .price-chart-indicators {
+            margin-top: 12px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            font-size: 13px;
+            color: #334155;
+        }
+
+        .price-chart-indicators input[type="number"] {
+            width: 60px;
+            padding: 5px 6px;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .price-chart-indicators select {
+            padding: 5px 6px;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .price-chart-indicators button {
+            padding: 5px 12px;
+            background-color: #4a6fa5;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .price-chart-indicators button:hover {
+            background-color: #3a5a8f;
+        }
+
+        .price-chart-indicators button:disabled {
+            background-color: #94a3b8;
+            cursor: default;
+        }
+
+        .price-chart-indicator-chip {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            font-size: 12px;
+            color: #334155;
+            background-color: #f8fafc;
+        }
+
+        .price-chart-indicator-chip .swatch {
+            display: inline-block;
+            width: 14px;
+            height: 3px;
+            border-radius: 2px;
+        }
+
+        .price-chart-indicator-chip .remove {
+            border: none;
+            background: none;
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1;
+            cursor: pointer;
+            padding: 0 2px;
+        }
+
+        .price-chart-indicator-chip .remove:hover {
+            color: #ef4444;
+        }
+
+        .price-chart-zoomed {
+            cursor: grab;
+        }
+
+        .price-chart-zoomed:active {
+            cursor: grabbing;
+        }
+
+        .price-chart-scrollbar-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 6px 8px 0 8px;
+        }
+
+        .price-chart-scrollbar {
+            flex: 1;
+            overflow-x: auto;
+            overflow-y: hidden;
+            height: 14px;
+        }
+
+        .price-chart-scrollbar-spacer {
+            height: 1px;
+        }
+
+        .price-chart-scrollbar::-webkit-scrollbar {
+            height: 12px;
+        }
+
+        .price-chart-scrollbar::-webkit-scrollbar-track {
+            background-color: #f1f5f9;
+            border-radius: 6px;
+        }
+
+        .price-chart-scrollbar::-webkit-scrollbar-thumb {
+            background-color: #94a3b8;
+            border-radius: 6px;
+        }
+
+        .price-chart-scrollbar::-webkit-scrollbar-thumb:hover {
+            background-color: #64748b;
+        }
+
+        .price-chart-scrollbar {
+            scrollbar-width: auto;
+            scrollbar-color: #94a3b8 #f1f5f9;
+        }
+
+        .price-chart-scrollbar-label {
+            font-size: 12px;
+            color: #64748b;
+            white-space: nowrap;
+        }
+
+        .price-chart-panel-label {
+            font-size: 12px;
+            color: #64748b;
+            padding: 8px 8px 0 8px;
+        }
+
+        .price-chart-indicators .indicator-toggle {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+<div class="price-chart-page">
+    <h1>Price Chart</h1>
+    <div id="app"></div>
+
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script crossorigin src="https://unpkg.com/prop-types@15.8.1/prop-types.min.js"></script>
+    <script src="https://unpkg.com/recharts@2.12.7/umd/Recharts.js"></script>
+    <script type="text/babel" src="/PriceChart.jsx"></script>
+    <script type="text/babel">
+        const PriceChart = window.PriceChart;
+
+        // Get auth token from localStorage (if available from OAuth login)
+        const authToken = localStorage.getItem('access_token');
+
+        // Allow the security to be chosen via URL query params, e.g.
+        // /PriceChart.html?code=BHP&market=ASX&tenor=6M
+        const params = new URLSearchParams(window.location.search);
+        const config = {
+            authToken: authToken,
+            market: params.get('market') || 'ASX',
+            code: params.get('code') || 'BHP',
+            tenor: params.get('tenor') || '1Y',
+            pricesEndpoint: "http://localhost:8081/api/prices"
+        };
+
+        const App = () => {
+            const [cfg, setCfg] = React.useState(config);
+            const [draft, setDraft] = React.useState({ code: config.code, market: config.market, tenor: config.tenor });
+            const [movingAverages, setMovingAverages] = React.useState([]);
+            const [maDraft, setMaDraft] = React.useState({ type: 'SMA', period: 20 });
+            const [showPositions, setShowPositions] = React.useState(false);
+
+            const apply = () => {
+                const next = { ...cfg, code: draft.code.trim().toUpperCase(), market: draft.market.trim().toUpperCase(), tenor: draft.tenor };
+                setCfg(next);
+                const url = new URL(window.location);
+                url.searchParams.set('code', next.code);
+                url.searchParams.set('market', next.market);
+                url.searchParams.set('tenor', next.tenor);
+                window.history.replaceState({}, '', url);
+            };
+
+            const addMovingAverage = () => {
+                const period = parseInt(maDraft.period, 10);
+                if (!period || period < 1) return;
+                const label = `${maDraft.type} ${period}`;
+                // Ignore duplicates
+                if (movingAverages.some(ma => `${ma.type} ${ma.period}` === label)) return;
+                setMovingAverages([...movingAverages, { type: maDraft.type, period }]);
+            };
+
+            const removeMovingAverage = (label) => {
+                setMovingAverages(movingAverages.filter(ma => `${ma.type} ${ma.period}` !== label));
+            };
+
+            const colors = window.PriceChartMovingAverageColors || [];
+            const maDraftValid = parseInt(maDraft.period, 10) > 0;
+            const maDraftLabel = maDraftValid ? `${maDraft.type} ${parseInt(maDraft.period, 10)}` : null;
+            const isDuplicate = maDraftLabel && movingAverages.some(ma => `${ma.type} ${ma.period}` === maDraftLabel);
+
+            return (
+                <React.Fragment>
+                    <div className="price-chart-config">
+                        <label>
+                            Code
+                            <input value={draft.code} onChange={e => setDraft({ ...draft, code: e.target.value })} onKeyDown={e => e.key === 'Enter' && apply()} />
+                        </label>
+                        <label>
+                            Market
+                            <input value={draft.market} onChange={e => setDraft({ ...draft, market: e.target.value })} onKeyDown={e => e.key === 'Enter' && apply()} />
+                        </label>
+                        <label>
+                            Period
+                            <select value={draft.tenor} onChange={e => setDraft({ ...draft, tenor: e.target.value })}>
+                                <option value="1M">1M</option>
+                                <option value="3M">3M</option>
+                                <option value="6M">6M</option>
+                                <option value="1Y">1Y</option>
+                                <option value="2Y">2Y</option>
+                                <option value="5Y">5Y</option>
+                            </select>
+                        </label>
+                        <button onClick={apply}>Show</button>
+                    </div>
+                    <div className="price-chart-indicators">
+                        <select
+                            value={maDraft.type}
+                            onChange={e => setMaDraft({ ...maDraft, type: e.target.value })}
+                            onKeyDown={e => e.key === 'Enter' && addMovingAverage()}
+                        >
+                            <option value="SMA">SMA</option>
+                            <option value="EMA">EMA</option>
+                        </select>
+                        <input
+                            type="number"
+                            min="1"
+                            placeholder="Length"
+                            value={maDraft.period}
+                            onChange={e => setMaDraft({ ...maDraft, period: e.target.value })}
+                            onKeyDown={e => e.key === 'Enter' && addMovingAverage()}
+                        />
+                        <button onClick={addMovingAverage} disabled={!maDraftValid || isDuplicate}>
+                            Add moving average
+                        </button>
+                        {movingAverages.map((ma, idx) => {
+                            const label = `${ma.type} ${ma.period}`;
+                            return (
+                                <span className="price-chart-indicator-chip" key={label}>
+                                    <span className="swatch" style={{ backgroundColor: colors[idx % colors.length] || '#334155' }} />
+                                    {label}
+                                    <button className="remove" onClick={() => removeMovingAverage(label)} title={`Remove ${label}`}>
+                                        x
+                                    </button>
+                                </span>
+                            );
+                        })}
+                        <label className="indicator-toggle">
+                            <input
+                                type="checkbox"
+                                checked={showPositions}
+                                onChange={e => setShowPositions(e.target.checked)}
+                            />
+                            Show my trades
+                        </label>
+                    </div>
+                    <PriceChart
+                        key={`${cfg.market}:${cfg.code}:${cfg.tenor}`}
+                        {...cfg}
+                        movingAverages={movingAverages}
+                        showPositions={showPositions}
+                    />
+                </React.Fragment>
+            );
+        };
+
+        ReactDOM.createRoot(document.getElementById("app")).render(<App />);
+    </script>
+</div>
+</body>
+</html>
